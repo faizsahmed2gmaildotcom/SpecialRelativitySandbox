@@ -56,7 +56,7 @@ const vec3 INVALID_VEC3{INVALID_DOUBLE, INVALID_DOUBLE, INVALID_DOUBLE};
 
 // constants
 #define MAX_PAST_TIME 60  // seconds
-constexpr double C = 299792458.0;
+constexpr double C = 20.0;
 constexpr double C2 = C * C;
 constexpr int fps = 60;
 constexpr double spf = 1.0 / fps;

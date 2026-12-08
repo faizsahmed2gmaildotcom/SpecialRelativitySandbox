@@ -115,6 +115,18 @@ public:
         return contents[i];
     }
 
+    // Array &operator=(const Array &other) {
+        // if (this != &other)
+            // for (int i = 0; i < n; i++) contents[i] = other.contents[i];
+        // return *this;
+    // }
+
+    // Swap ownership of array pointers
+    // Array &operator=(Array &&other) noexcept {
+        // contents = other.contents;
+        // return *this;
+    // }
+
     Array &operator+=(const Array &other) {
         for (int i = 0; i < n; i++) contents[i] += other.contents[i];
         return *this;
@@ -160,26 +172,24 @@ public:
         return true;
     }
 
-    [[nodiscard]] T magnitude2() const {
+    [[nodiscard]] T mag2() const {
         T result{};
         for (const T d: contents) result += d * d;
         return result;
     }
 
-    [[nodiscard]] T magnitude() const {
-        return std::sqrt(magnitude2());
+    [[nodiscard]] T mag() const {
+        return std::sqrt(mag2());
     }
 
     [[nodiscard]] Array normalize() const {
-        const T mag = magnitude();
+        const T mag = mag();
         if (mag == 0.0) return *this;
         return *this * (1.0 / mag);
     }
 
-    Array interpolate(const Array &other) const {
-        Array new_vec = *this + other;
-        new_vec *= 1.0 / 2.0;
-        return new_vec;
+    Array lerp(const Array &other, const double progress) const {
+        return *this + (other - *this) * progress;
     }
 };
 

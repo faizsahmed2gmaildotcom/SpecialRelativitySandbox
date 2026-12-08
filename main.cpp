@@ -6,14 +6,14 @@
 #include "vector_matrix.h"
 #include "objects.h"
 #include "collision.h"
-#include "relativity.h"
+#include "physics.h"
 #include "config.h"
 using Clock = std::chrono::steady_clock;
 
 
 int main() {
     GlobalVertices global_dat;
-    CamRefFrame cam{{0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}};
+    CamRefFrame cam(vec3{0.0, 0.0, 0.0});
     BaseObj test_obj{
         {
             vec3{0.0, 0.0, 0.0},
@@ -33,7 +33,7 @@ int main() {
 
     const auto start_time = cur_time;
     while (total_t < 2.0) {
-        if (total_t > 1.0) cam.setVelocity({0.0, 0.0, 10.0});  // FOR TESTING ONLY
+        if (total_t > 1.0) cam.setVelocity({0.0, 0.0, 10.0}); // FOR TESTING ONLY
 
         auto new_time = Clock::now();
         const double dt = std::chrono::duration<double>(new_time - cur_time).count();
@@ -46,7 +46,11 @@ int main() {
         }
 
         cam.process(dt);
-        test_obj.process(dt, cam, global_dat);
+        test_obj.process1(dt, cam, global_dat);
+
+        // TODO: Object physics & collisions here. Accumulate results using obj.applyForce & obj.applyImpulse.
+
+        test_obj.process2(dt);
         total_t += dt;
         total_physics_frames++;
     }

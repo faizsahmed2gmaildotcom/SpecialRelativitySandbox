@@ -5,16 +5,17 @@
 #include "config.h"
 
 inline double getLF(const vec3 &v) {
-    return 1.0f / std::sqrt(1 - v.magnitude2() / C2);
+    return 1.0f / std::sqrt(1 - v.mag2() / C2);
 }
 
 inline double betaLF(const vec3 &B) {
-    return 1.0f / std::sqrt(1 - B.magnitude2());
+    return 1.0f / std::sqrt(1 - B.mag2());
 }
 
 inline vec3 betaRel(const vec3 &B_ref, const vec3 &B_obj) {
     const double LF_ref = betaLF(B_ref);
-    return (B_obj * (1.0f / LF_ref) - B_ref + B_ref * (LF_ref / (LF_ref + 1) * (B_ref * B_obj))) * (1.0f / (1 - B_ref * B_obj));
+    return (B_obj * (1.0f / LF_ref) - B_ref + B_ref * (LF_ref / (LF_ref + 1) * (B_ref * B_obj))) * (
+               1.0f / (1 - B_ref * B_obj));
 }
 
 struct FrameState {
@@ -66,49 +67,85 @@ public:
 };
 
 
+/* Reference frame of a rigid body's CoM. */
 struct CMRefFrame {
-    vec3 vel;
     vec3 pos;
-    vec3 acc;
-    double theta{};
-    double phi{};
-    double omega{};
+    vec3 vel;
+    vec3 p;
+    double mass = 1.0;
+    double theta = 0.0;
+    double phi = 0.0;
+    double angular_vel = 0.0;
+    double angular_acc = 0.0;
 
     CMRefFrame() = default;
 
-    CMRefFrame(const vec3 &acc, const vec3 &vel, const vec3 &pos) : pos(pos), acc(acc), p(vel) {
-        if (vel.magnitude() > C) std::cerr << "VELOCITY GREATER THAN C!\n";
-        p *= getLF(vel);
+    CMRefFrame(const vec3 &pos, const vec3 &vel) : pos(pos) {
+        if (vel.mag() > C) std::cerr << "VELOCITY GREATER THAN C!\n";
+        setVelocity(vel);
     }
 
     virtual ~CMRefFrame() = default;
 
-    virtual void process(const double dt) {
-        p += acc * dt;
-        const double B2 = p.magnitude2() / C2;
-        vel = p * (1.0f / std::sqrt(1 + B2));
+    void process1(const double dt) {
+        /**
+         * @brief First half of Verlet integration.
+         * Run BEFORE all applyForce and applyImpulse operations for the current physics frame.
+         */
+        p_buffer = p + force * 0.5 * dt;
+        vel = p_buffer * (1.0 / std::sqrt(mass + p_buffer.mag2() / C2));
         pos += vel * dt;
     }
 
+    void process2(const double dt) {
+        /**
+         * @brief Second half of Verlet integration.
+         * Run AFTER all applyForce and applyImpulse operations for the current physics frame.
+         */
+        p = p_buffer + force * 0.5 * dt;
+        force = {0.0, 0.0, 0.0};
+    }
+
     void setVelocity(const vec3 &new_vel) {
-        if (new_vel.magnitude() > C) std::cerr << "VELOCITY GREATER THAN C!\n";
+        if (new_vel.mag() > C) std::cerr << std::format("OBJECT VELOCITY {:2f} C> 1.0C\n", new_vel.mag() / C);
         p = new_vel * getLF(new_vel);
     }
 
+    void applyForce(const vec3 &app_force, const vec3 &app_pos) {
+        // TODO: Force application translation + rotation. Directly affects force.
+    }
+
+    void applyImpulse(const vec3 &impulse, const vec3 &app_pos) {
+        // TODO: Impulse application translation + rotation. Directly affects p_buffer.
+    }
+
 private:
-    vec3 p; // Relativistic momentum (mass disregarded)
+    vec3 force;
+    vec3 acc;
+    vec3 p_buffer;
 };
 
 
-struct CamRefFrame : CMRefFrame {
+struct CamRefFrame {
+    vec3 acc;
+    vec3 vel;
+    vec3 pos;
+    vec3 p;
+
     CamRefFrame() = default;
 
-    CamRefFrame(const vec3 &acc, const vec3 &vel, const vec3 &pos) : CMRefFrame(acc, vel, pos) {
+    CamRefFrame(const vec3 &pos) : pos(pos) {
     }
 
-    void process(const double dt) override {
-        CMRefFrame::process(dt);
-        // pos += vel * dt * (getLF(vel) - 1.0); // Length contraction along motion
+    void process(const double dt) {
+        p += acc * dt;
+        vel = p * (1.0 / std::sqrt(1.0 + p.mag2() / C2));
+        pos += vel * dt * getLF(vel); // "Length contraction" along motion
+    }
+
+    void setVelocity(const vec3 &new_vel) {
+        if (new_vel.mag() > C) std::cerr << std::format("OBJECT VELOCITY {:2f}C> 1.00C\n", new_vel.mag() / C);
+        p = new_vel * getLF(new_vel);
     }
 };
 
@@ -118,7 +155,7 @@ struct VtxRefFrame {
     vec3 pos;
     vec3 vel;
     unsigned optical_idx = -1;
-    const BaseObj *owner{};
+    const BaseObj *owner = nullptr;
 
     void saveState() {
         history.append({vel, pos});
@@ -129,9 +166,9 @@ struct VtxRefFrame {
         const vec3 dx = cam.pos - pos;
         const vec3 v_rel = cam.vel - vel;
 
-        const double a = v_rel.magnitude2() - C2;
+        const double a = v_rel.mag2() - C2;
         const double b = 2.0f * (dx * v_rel);
-        const double c = dx.magnitude2();
+        const double c = dx.mag2();
         const double discriminant = b * b - 4.0f * a * c;
         const double sqrt_disc = std::sqrt(discriminant);
 
@@ -149,7 +186,7 @@ struct VtxRefFrame {
         // Lorentz boost the emission event into the camera rest frame
         const vec3 x_rel = x_emit - cam.pos;
         const vec3 V = cam.vel;
-        const double V2 = V.magnitude2();
+        const double V2 = V.mag2();
 
         vec3 x_new;
         if (V2 > 1e-12) {
@@ -173,8 +210,8 @@ struct VtxRefFrame {
         const int upper_t = std::ceil(t_ret * fps);
 
         if (lower_t < -MAX_PAST_TIME * fps) return INVALID_FRAME; // Outside view distance
-        const vec3 state_pos = history[lower_t].pos.interpolate(history[upper_t].pos);
-        const vec3 state_vel = history[lower_t].vel.interpolate(history[upper_t].vel);
+        const vec3 state_pos = history[lower_t].pos.lerp(history[upper_t].pos, 0.5);
+        const vec3 state_vel = history[lower_t].vel.lerp(history[upper_t].vel, 0.5);
         return {state_vel, state_pos};
     }
 

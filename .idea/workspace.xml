@@ -27,7 +27,7 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="89592d3a-5e71-4128-b92e-8ce9dd358bd3" name="Changes" comment="- Created a proper Range class for range-based for loops" />
+    <list default="true" id="89592d3a-5e71-4128-b92e-8ce9dd358bd3" name="Changes" comment="- Saved IDE files" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -61,6 +61,65 @@
 }</component>
   <component name="MacroExpansionManager">
     <option name="directoryName" value="Y2dkFdiD" />
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.000054513612316" />
+      <entry key="MS500" value="1.2484890238257609" />
+      <entry key="S2" value="2.5585565703982627" />
+      <entry key="S5" value="3.3044669048779007" />
+      <entry key="S10" value="3.782093321320253" />
+      <entry key="S30" value="6.364698042507303" />
+      <entry key="S60" value="8.928945961996556" />
+      <entry key="M2" value="11.03423342482851" />
+      <entry key="M5" value="12.69036987040888" />
+      <entry key="M10" value="13.32268596335253" />
+      <entry key="M15" value="13.543302422653175" />
+      <entry key="M30" value="13.769033858418792" />
+      <entry key="H1" value="13.883854999137041" />
+      <entry key="H2" value="13.941761058431512" />
+      <entry key="H4" value="13.970838798496498" />
+      <entry key="D1" value="13.995133993565709" />
+      <entry key="W1" value="13.999304713897562" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="0.0" />
+      <entry key="M15" value="0.0" />
+      <entry key="M30" value="0.0" />
+      <entry key="H1" value="0.0" />
+      <entry key="H2" value="0.0" />
+      <entry key="H4" value="0.0" />
+      <entry key="D1" value="0.0" />
+      <entry key="W1" value="0.0" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.9659889828369683" />
+      <entry key="MS500" value="1.2391629892381446" />
+      <entry key="S2" value="2.5516790317869966" />
+      <entry key="S5" value="3.3005038022324538" />
+      <entry key="S10" value="3.7793388178032714" />
+      <entry key="S30" value="6.361235852114754" />
+      <entry key="S60" value="8.925900367742704" />
+      <entry key="M2" value="11.032170032818035" />
+      <entry key="M5" value="12.689374453368394" />
+      <entry key="M10" value="13.322155802081955" />
+      <entry key="M15" value="13.542941434437772" />
+      <entry key="M30" value="13.768849503463873" />
+      <entry key="H1" value="13.883761839790166" />
+      <entry key="H2" value="13.941714231180558" />
+      <entry key="H4" value="13.970815322711111" />
+      <entry key="D1" value="13.995130072278869" />
+      <entry key="W1" value="13.999304153501454" />
+    </decayedShown>
   </component>
   <component name="ProjectApplicationVersion">
     <option name="ide" value="CLion" />
@@ -164,6 +223,7 @@
     <MESSAGE value="- Finished up vector_matrix.h&#10;- Started objects.h (physical objects in the scene)" />
     <MESSAGE value="- Began BaseObj definition&#10;- Vectors and matrices can be initialized with any number of doubles now" />
     <MESSAGE value="- Created a proper Range class for range-based for loops" />
-    <option name="LAST_COMMIT_MESSAGE" value="- Created a proper Range class for range-based for loops" />
+    <MESSAGE value="- Saved IDE files" />
+    <option name="LAST_COMMIT_MESSAGE" value="- Saved IDE files" />
   </component>
 </project>

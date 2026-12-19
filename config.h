@@ -60,7 +60,11 @@ constexpr double C = 20.0;
 constexpr double C2 = C * C;
 constexpr int fps = 60;
 constexpr double spf = 1.0 / fps;
+constexpr double speedup = 10.0;
 inline double time_since_last_frame = 0.0;
-constexpr double WORLD_PLANE_Y = -3.0;
+constexpr double cam_movement_force = 2000.0;
+constexpr double cam_mass = 100.0;
+constexpr double cam_movement_friction = 1.0;
+constexpr double min_dt = 0.001;
 
 #endif //SPECIALRELATIVITYSANDBOX_CONFIG_H

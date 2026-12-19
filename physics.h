@@ -120,17 +120,16 @@ struct CMRefFrame {
     }
 
 private:
-    vec3 force;
-    vec3 acc;
-    vec3 p_buffer;
+    vec3 force, acc, p_buffer;
 };
 
+struct KeyPress {
+    bool W = false, A = false, S = false, D = false;
+};
 
 struct CamRefFrame {
-    vec3 acc;
-    vec3 vel;
-    vec3 pos;
-    vec3 p;
+    vec3 force, vel, pos, p;
+    double theta = 0.0, phi = 0.0;
 
     CamRefFrame() = default;
 
@@ -138,14 +137,32 @@ struct CamRefFrame {
     }
 
     void process(const double dt) {
-        p += acc * dt;
-        vel = p * (1.0 / std::sqrt(1.0 + p.mag2() / C2));
+        p += force * dt;
+        vel = p * (1.0 / std::sqrt(cam_mass * cam_mass + p.mag2() / C2));
         pos += vel * dt * getLF(vel); // "Length contraction" along motion
+    }
+
+    void consumeKeys(const KeyPress &keyPress) {
+        const vec3 forward{
+            std::sin(theta) * std::cos(phi),
+            std::sin(phi),
+            std::cos(theta) * std::cos(phi)
+        };
+        const vec3 right{std::cos(theta), 0.0, -std::sin(theta)};
+
+        force = {0.0, 0.0, 0.0};
+        if (keyPress.W) force += forward * cam_movement_force;
+        if (keyPress.S) force -= forward * cam_movement_force;
+        if (keyPress.D) force += right * cam_movement_force;
+        if (keyPress.A) force -= right * cam_movement_force;
+        if (const double mag = force.mag(); mag > cam_movement_force)
+            force *= cam_movement_force / mag;
+        force -= p * cam_movement_friction;
     }
 
     void setVelocity(const vec3 &new_vel) {
         if (new_vel.mag() > C) std::cerr << std::format("OBJECT VELOCITY {:2f}C> 1.00C\n", new_vel.mag() / C);
-        p = new_vel * getLF(new_vel);
+        p = new_vel * getLF(new_vel) * cam_mass;
     }
 };
 

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 4.1.2)
 project(SpecialRelativitySandbox)
-add_compile_options(-O3)  # Min. runtime speed
+add_compile_options(-O3)
 
 set(CMAKE_CXX_STANDARD 26)
 

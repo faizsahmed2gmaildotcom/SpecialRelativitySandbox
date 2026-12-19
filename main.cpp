@@ -32,19 +32,22 @@ int main() {
     auto cur_time = Clock::now();
 
     const auto start_time = cur_time;
-    while (total_t < 2.0) {
-        if (total_t > 1.0) cam.setVelocity({0.0, 0.0, 10.0}); // FOR TESTING ONLY
+    while (total_t < 2.0 * speedup) {
+        cam.consumeKeys({.W = true, .A = false, .S = false, .D = false}); // FOR TESTING ONLY
 
         auto new_time = Clock::now();
-        const double dt = std::chrono::duration<double>(new_time - cur_time).count();
+        double dt = std::chrono::duration<double>(new_time - cur_time).count();
+        if (dt < min_dt) continue;
+
         cur_time = new_time;
         time_since_last_frame += dt;
 
         if (time_since_last_frame >= spf) {
             time_since_last_frame = 0.0;
-            // Render OpenGL frame via custom render(global_dat) function
+            // Render OpenGL frame
         }
 
+        dt *= speedup;
         cam.process(dt);
         test_obj.process1(dt, cam, global_dat);
 
@@ -58,6 +61,7 @@ int main() {
 
     test_obj.printDat(global_dat);
     std::cout << "Cam pos (world): " << cam.pos << '\n';
+    std::cout << "Cam vel (world): " << cam.vel << '\n';
     std::cout << "Total time: " << total_t << "s\n";
     std::cout << "Actual time: " << std::chrono::duration<double>(end_time - start_time) << '\n';
     std::cout << "Average PPS: " << static_cast<double>(total_physics_frames) / total_t << '\n'; // Physics Per Second

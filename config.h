@@ -50,13 +50,13 @@ public:
 
 // invalid vals
 constexpr float INVALID_FLOAT = std::numeric_limits<float>::infinity();
-const Array<float, 3> INVALID_ARR3{INVALID_FLOAT, INVALID_FLOAT, INVALID_FLOAT};
 constexpr double INVALID_DOUBLE = std::numeric_limits<double>::infinity();
+const Array<float, 3> INVALID_FLOAT_ARR3{INVALID_FLOAT, INVALID_FLOAT, INVALID_FLOAT};
 const vec3 INVALID_VEC3{INVALID_DOUBLE, INVALID_DOUBLE, INVALID_DOUBLE};
 
 // constants
 #define MAX_PAST_TIME 60  // seconds
-constexpr double C = 299792458.0;
+constexpr double C = 20.0;
 constexpr double C2 = C * C;
 constexpr int fps = 60;
 constexpr double spf = 1.0 / fps;
